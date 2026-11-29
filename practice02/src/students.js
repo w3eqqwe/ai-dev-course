@@ -53,8 +53,25 @@ function formatStudentName(name) {
 
     return formattedName;
 }
+// Середнє всіх балів студентів групи groupCode,
+// округлене до 0,1. Якщо балів немає – null.
+// Середнє всіх балів студентів групи.
+
+function groupAverage(students, groupCode) {
+    const scores = students
+        .filter(student => student.groupCode === groupCode)
+        .flatMap(student => student.scores);
+
+    if (scores.length === 0) {
+        return null;
+    }
+
+    return calculateAverageGrade(scores);
+}
+
 module.exports = {
     uniqueEmails,
     calculateAverageGrade,
-    formatStudentName
+    formatStudentName,
+    groupAverage
 };
