@@ -16,6 +16,15 @@ test("строк повернення — через 14 днів після ви
   expect(due).toEqual(new Date(2026, 8, 15));
 });
 
+test("дата видачі не змінюється при обчисленні строки повернення", () => {
+  const issueDate = new Date(2026, 8, 1);
+  const originalIssueDate = new Date(issueDate);
+
+  lib.dueDate(issueDate);
+
+  expect(issueDate).toEqual(originalIssueDate);
+});
+
 test("повернення вчасно — без штрафу", () => {
   expect(lib.calculateFine(new Date(2026, 8, 15), new Date(2026, 8, 14))).toBe(0);
 });
