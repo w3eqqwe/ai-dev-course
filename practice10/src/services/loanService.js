@@ -17,6 +17,16 @@ function createLoanService(repo) {
       return repo.findLoans((l) => l.readerId === readerId && !l.returnedAt);
     },
 
+    readerFines(readerId) {
+      if (!repo.findReader(readerId)) throw httpError(404, "Читача не знайдено");
+      const finedLoans = repo.findLoans((loan) => loan.readerId === readerId && loan.returnedAt && loan.fine > 0);
+      return {
+        readerId,
+        total: finedLoans.reduce((sum, loan) => sum + loan.fine, 0),
+        loans: finedLoans.length,
+      };
+    },
+
     issue(readerId, bookId, date) {
       const reader = repo.findReader(readerId);
       if (!reader) throw httpError(404, "Читача не знайдено");
