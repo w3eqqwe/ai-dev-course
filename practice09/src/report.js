@@ -14,21 +14,28 @@ function gradeLabel(score) {
 }
 
 function calculateStudentAverage(student) {
+  if (student.grades.length === 0) {
+    return null;
+  }
   let gradeTotal = 0;
   for (let i = 0; i < student.grades.length; i++) {
     gradeTotal = gradeTotal + student.grades[i];
   }
-  if (student.grades.length > 0) {
-    return gradeTotal / student.grades.length;
+  return gradeTotal / student.grades.length;
+}
+
+function formatStudentName(student, options) {
+  if (options && options.short) {
+    const nameParts = student.name.split(" ");
+    return nameParts[0] + " " + nameParts[1][0] + ".";
   }
-  return 0;
+  return student.name;
 }
 
 function formatStudentLine(student, average, options) {
-  let displayName = student.name;
-  if (options && options.short) {
-    const nameParts = student.name.split(" ");
-    displayName = nameParts[0] + " " + nameParts[1][0] + ".";
+  const displayName = formatStudentName(student, options);
+  if (average === null) {
+    return { line: displayName + " — н/а", needsAttention: false };
   }
   let studentLine = displayName + " — " + average.toFixed(DECIMAL_PLACES) + " (" + gradeLabel(average) + ")";
   const needsAttention = average < SATISFACTORY_THRESHOLD;
@@ -71,7 +78,9 @@ function buildReport(groupData, options) {
     const student = groupData.students[i];
     const average = calculateStudentAverage(student);
     const formattedLine = formatStudentLine(student, average, options);
-    studentAverages.push(average);
+    if (average !== null) {
+      studentAverages.push(average);
+    }
     report += formattedLine.line + "\n";
     if (formattedLine.needsAttention) {
       studentsNeedingAttention.push(student.name);

@@ -21,10 +21,18 @@ describe("buildReport characterization", () => {
     );
   });
 
-  test("дивність: студент без оцінок", () => {
-    expect(buildReport(group, undefined)).toContain(
-      "Кравець Софія — 0.0 (незадовільно) [!]\n",
-    );
+  test("студента без оцінок показує як н/а і виключає із середнього бала групи", () => {
+    const report = buildReport({
+      group: "Без оцінок",
+      students: [
+        { name: "Оцінка Є", grades: [4] },
+        { name: "Оцінок Немає", grades: [] },
+      ],
+    });
+
+    expect(report).toContain("Оцінок Немає — н/а\n");
+    expect(report).toContain("Середній бал групи: 4.0 (добре)\n");
+    expect(report).toContain("Потребують уваги: немає\n");
   });
 
   test("класифікує граничні середні оцінки 4.5, 3.5 і 2.5", () => {
