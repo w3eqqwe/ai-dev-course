@@ -20,7 +20,9 @@ function dueDate(issueDate, days = LOAN_DAYS) {
 }
 
 function calculateFine(due, returnedAt) {
-  const late = returnedAt.getDate() - due.getDate();
+  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate());
+  const returnedDay = Date.UTC(returnedAt.getFullYear(), returnedAt.getMonth(), returnedAt.getDate());
+  const late = (returnedDay - dueDay) / (24 * 60 * 60 * 1000);
   if (late <= 0) return 0;
   return Math.min(late * FINE_PER_DAY, MAX_FINE);
 }

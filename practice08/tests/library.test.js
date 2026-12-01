@@ -33,6 +33,10 @@ test("запізнення на 2 дні — штраф 10 грн", () => {
   expect(lib.calculateFine(new Date(2026, 8, 15), new Date(2026, 8, 17))).toBe(10);
 });
 
+test("прострочення на межі місяців — штраф за всі дні", () => {
+  expect(lib.calculateFine(new Date(2026, 8, 28), new Date(2026, 9, 3))).toBe(25);
+});
+
 test("читач із трьома книгами не може взяти четверту", () => {
   const loans = [1, 2, 3].map((bookId) => ({ readerId: 1, bookId, returnedAt: null }));
   expect(lib.canBorrow(reader, loans)).toBe(false);
