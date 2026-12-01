@@ -37,7 +37,7 @@ function groupByReader(loans) {
 
 function canBorrow(reader, loans) {
   const byReader = groupByReader(loans);
-  const active = byReader[reader.id].filter((l) => !l.returnedAt);
+  const active = (byReader[reader.id] || []).filter((l) => !l.returnedAt);
   return reader.active && active.length < MAX_ACTIVE;
 }
 

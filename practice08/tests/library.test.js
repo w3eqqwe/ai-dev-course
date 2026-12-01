@@ -37,6 +37,12 @@ test("прострочення на межі місяців — штраф за 
   expect(lib.calculateFine(new Date(2026, 8, 28), new Date(2026, 9, 3))).toBe(25);
 });
 
+test("новий активний читач без книг може взяти книгу", () => {
+  const newReader = { id: 2, card: "ZV-0456/26", active: true };
+
+  expect(lib.canBorrow(newReader, [])).toBe(true);
+});
+
 test("читач із трьома книгами не може взяти четверту", () => {
   const loans = [1, 2, 3].map((bookId) => ({ readerId: 1, bookId, returnedAt: null }));
   expect(lib.canBorrow(reader, loans)).toBe(false);
