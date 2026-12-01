@@ -1,5 +1,16 @@
 // Формування відомості успішності групи
 // Написано кілька років тому, працює, тестів немає.
+const EXCELLENT_THRESHOLD = 4.5;
+const GOOD_THRESHOLD = 3.5;
+const SATISFACTORY_THRESHOLD = 2.5;
+
+function gradeLabel(score) {
+  if (score >= EXCELLENT_THRESHOLD) return "відмінно";
+  if (score >= GOOD_THRESHOLD) return "добре";
+  if (score >= SATISFACTORY_THRESHOLD) return "задовільно";
+  return "незадовільно";
+}
+
 function buildReport(data, opts) {
   var r = "";
   var arr2 = [];
@@ -18,27 +29,14 @@ function buildReport(data, opts) {
     if (s.grades.length > 0) {
       d = t / s.grades.length;
     }
-    var g = "";
-    if (d >= 4.5) {
-      g = "відмінно";
-    } else {
-      if (d >= 3.5) {
-        g = "добре";
-      } else {
-        if (d >= 2.5) {
-          g = "задовільно";
-        } else {
-          g = "незадовільно";
-        }
-      }
-    }
+    var g = gradeLabel(d);
     var line = "";
     if (opts && opts.short) {
       line = s.name.split(" ")[0] + " " + s.name.split(" ")[1][0] + ". — " + d.toFixed(1) + " (" + g + ")";
     } else {
       line = s.name + " — " + d.toFixed(1) + " (" + g + ")";
     }
-    if (d < 2.5) {
+    if (d < SATISFACTORY_THRESHOLD) {
       line = line + " [!]";
       arr2.push(s.name);
     }
@@ -51,20 +49,7 @@ function buildReport(data, opts) {
   if (cnt2 > 0) {
     avg = sum2 / cnt2;
   }
-  var ga = "";
-  if (avg >= 4.5) {
-    ga = "відмінно";
-  } else {
-    if (avg >= 3.5) {
-      ga = "добре";
-    } else {
-      if (avg >= 2.5) {
-        ga = "задовільно";
-      } else {
-        ga = "незадовільно";
-      }
-    }
-  }
+  var ga = gradeLabel(avg);
   r += "Середній бал групи: " + avg.toFixed(1) + " (" + ga + ")\n";
   if (arr2.length > 0) {
     r += "Потребують уваги: " + arr2.join(", ") + "\n";
