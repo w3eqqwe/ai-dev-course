@@ -47,3 +47,44 @@ test("читач із трьома книгами не може взяти че�
   const loans = [1, 2, 3].map((bookId) => ({ readerId: 1, bookId, returnedAt: null }));
   expect(lib.canBorrow(reader, loans)).toBe(false);
 });
+
+test("неповернену книгу можна продовжити на 7 днів один раз", () => {
+  const due = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const expectedDue = new Date(due);
+  expectedDue.setDate(expectedDue.getDate() + 7);
+  const loan = { due, returnedAt: null };
+
+  expect(lib.renewLoan(loan)).toBe(loan);
+  expect(loan.due).toEqual(expectedDue);
+  expect(loan.renewed).toBe(true);
+});
+
+test("повторне продовження заборонене", () => {
+  const loan = {
+    due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    returnedAt: null,
+  };
+  lib.renewLoan(loan);
+  const renewedDue = new Date(loan.due);
+
+  expect(() => lib.renewLoan(loan)).toThrow();
+  expect(loan.due).toEqual(renewedDue);
+});
+
+test("повернену книгу не можна продовжити", () => {
+  const loan = {
+    due: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    returnedAt: new Date(),
+  };
+
+  expect(() => lib.renewLoan(loan)).toThrow();
+});
+
+test("прострочену книгу не можна продовжити", () => {
+  const loan = {
+    due: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    returnedAt: null,
+  };
+
+  expect(() => lib.renewLoan(loan)).toThrow();
+});

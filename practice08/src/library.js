@@ -64,7 +64,22 @@ function returnBook(loan, returnedAt) {
   return calculateFine(loan.due, returnedAt);
 }
 
+function renewLoan(loan) {
+  if (loan.returnedAt) {
+    throw new Error("Повернену книгу не можна продовжити");
+  }
+  if (loan.renewed) {
+    throw new Error("Строк можна продовжити лише один раз");
+  }
+  if (Date.now() >= loan.due.getTime()) {
+    throw new Error("Строк можна продовжити лише до дати повернення");
+  }
+  loan.due = dueDate(loan.due, 7);
+  loan.renewed = true;
+  return loan;
+}
+
 module.exports = {
   LOAN_DAYS, FINE_PER_DAY, MAX_FINE, MAX_ACTIVE,
-  isValidCard, dueDate, calculateFine, canBorrow, issueBook, returnBook,
+  isValidCard, dueDate, calculateFine, canBorrow, issueBook, returnBook, renewLoan,
 };
