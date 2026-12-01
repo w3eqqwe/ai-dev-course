@@ -3,6 +3,8 @@
 const EXCELLENT_THRESHOLD = 4.5;
 const GOOD_THRESHOLD = 3.5;
 const SATISFACTORY_THRESHOLD = 2.5;
+const REPORT_SEPARATOR = "------------------------------";
+const DECIMAL_PLACES = 1;
 
 function gradeLabel(score) {
   if (score >= EXCELLENT_THRESHOLD) return "відмінно";
@@ -12,43 +14,44 @@ function gradeLabel(score) {
 }
 
 function calculateStudentAverage(student) {
-  let total = 0;
+  let gradeTotal = 0;
   for (let i = 0; i < student.grades.length; i++) {
-    total = total + student.grades[i];
+    gradeTotal = gradeTotal + student.grades[i];
   }
   if (student.grades.length > 0) {
-    return total / student.grades.length;
+    return gradeTotal / student.grades.length;
   }
   return 0;
 }
 
-function formatStudentLine(student, average, opts) {
-  let name = student.name;
-  if (opts && opts.short) {
-    name = student.name.split(" ")[0] + " " + student.name.split(" ")[1][0] + ".";
+function formatStudentLine(student, average, options) {
+  let displayName = student.name;
+  if (options && options.short) {
+    const nameParts = student.name.split(" ");
+    displayName = nameParts[0] + " " + nameParts[1][0] + ".";
   }
-  let line = name + " — " + average.toFixed(1) + " (" + gradeLabel(average) + ")";
+  let studentLine = displayName + " — " + average.toFixed(DECIMAL_PLACES) + " (" + gradeLabel(average) + ")";
   const needsAttention = average < SATISFACTORY_THRESHOLD;
   if (needsAttention) {
-    line = line + " [!]";
+    studentLine = studentLine + " [!]";
   }
-  return { line, needsAttention };
+  return { line: studentLine, needsAttention };
 }
 
 function calculateGroupAverage(studentAverages) {
-  let total = 0;
+  let averageTotal = 0;
   for (let i = 0; i < studentAverages.length; i++) {
-    total = total + studentAverages[i];
+    averageTotal = averageTotal + studentAverages[i];
   }
   if (studentAverages.length > 0) {
-    return total / studentAverages.length;
+    return averageTotal / studentAverages.length;
   }
   return 0;
 }
 
 function formatGroupSummary(average, studentsNeedingAttention) {
-  let summary = "------------------------------\n";
-  summary += "Середній бал групи: " + average.toFixed(1) + " (" + gradeLabel(average) + ")\n";
+  let summary = REPORT_SEPARATOR + "\n";
+  summary += "Середній бал групи: " + average.toFixed(DECIMAL_PLACES) + " (" + gradeLabel(average) + ")\n";
   if (studentsNeedingAttention.length > 0) {
     summary += "Потребують уваги: " + studentsNeedingAttention.join(", ") + "\n";
   } else {
@@ -57,17 +60,17 @@ function formatGroupSummary(average, studentsNeedingAttention) {
   return summary;
 }
 
-function buildReport(data, opts) {
+function buildReport(groupData, options) {
   let report = "";
   const studentAverages = [];
   const studentsNeedingAttention = [];
   report += "Відомість успішності\n";
-  report += "Група: " + data.group + "\n";
-  report += "------------------------------\n";
-  for (let i = 0; i < data.students.length; i++) {
-    const student = data.students[i];
+  report += "Група: " + groupData.group + "\n";
+  report += REPORT_SEPARATOR + "\n";
+  for (let i = 0; i < groupData.students.length; i++) {
+    const student = groupData.students[i];
     const average = calculateStudentAverage(student);
-    const formattedLine = formatStudentLine(student, average, opts);
+    const formattedLine = formatStudentLine(student, average, options);
     studentAverages.push(average);
     report += formattedLine.line + "\n";
     if (formattedLine.needsAttention) {
